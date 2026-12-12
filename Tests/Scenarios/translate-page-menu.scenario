@@ -20,3 +20,11 @@ cra://debug?cdp=Runtime.evaluate&params={"expression":"document.querySelector('h
 expect-log Cra cdp Runtime.evaluate .*ПЕРЕВОД СТРАНИЦЫ
 cra://debug?translate=line
 expect-log translate line: Translated
+cra://debug?nextPageMenuCommand=USE_ORIGINAL
+expect-log Cra next page menu command USE_ORIGINAL: set
+cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mousePressed","x":300,"y":300,"button":"right","buttons":2,"clickCount":1}
+cra://debug?cdp=Input.dispatchMouseEvent&params={"type":"mouseReleased","x":300,"y":300,"button":"right","buttons":0,"clickCount":1}
+expect-log Cra page menu offers Use Original
+expect-log translate: original on the Mac
+cra://debug?cdp=Runtime.evaluate&params={"expression":"document.querySelector('h1').textContent","returnByValue":true}
+expect-log Cra cdp Runtime.evaluate .*Перевод страницы

@@ -318,6 +318,7 @@ constexpr int kMenuOpenLinkNewTab = cra::kCraMenuFirst;
 constexpr int kMenuOpenLinkSplitView = cra::kCraMenuFirst + 1;
 constexpr int kMenuOpenLinkLittleWindow = cra::kCraMenuFirst + 2;
 constexpr int kMenuCaptureImage = cra::kCraMenuFirst + 3;
+constexpr int kMenuUseOriginal = cra::kCraMenuFirst + 4;
 void (^g_download_destination_handler)(NSString* _Nullable, NSString*, void (^)(NSString* _Nullable)) = nil;
 // Chrome windows an extension opened as popups (windows.create type popup), which stay Chrome's.
 NSHashTable<NSWindow*>* g_extension_windows = nil;
@@ -1532,6 +1533,18 @@ void BuildArcMenu(content::WebContents* contents, const content::ContextMenuPara
       model->RemoveItemAt(before);
     }
   }
+  // The same row restores the page once Cra translated it, including with Apple on-device.
+  id<CraBrowserDelegate> delegate = page.delegate;
+  if (std::optional<size_t> translate = model->GetIndexOfCommandId(IDC_CONTENT_CONTEXT_TRANSLATE);
+      translate && [delegate respondsToSelector:@selector(browserHasTranslatedPage:)] &&
+      [delegate respondsToSelector:@selector(browserRequestsOriginalPage:)] &&
+      [delegate browserHasTranslatedPage:page]) {
+    model->RemoveItemAt(*translate);
+    model->InsertItemAt(*translate, kMenuUseOriginal, u"Use Original");
+    if (g_next_page_menu_command == kMenuUseOriginal) {
+      NSLog(@"Cra page menu offers Use Original");
+    }
+  }
   // Selected text: Search <engine> for "…" before Copy (not with a link).
   std::optional<size_t> search = model->GetIndexOfCommandId(IDC_CONTENT_CONTEXT_SEARCHWEBFOR);
   std::optional<size_t> copy = model->GetIndexOfCommandId(IDC_CONTENT_CONTEXT_COPY);
@@ -1592,6 +1605,11 @@ bool PageMenuCommand(content::WebContents* contents, const content::ContextMenuP
         return false;
       }
       [delegate browserRequestsPageTranslation:page];
+      return true;
+    case kMenuUseOriginal:
+      if ([delegate respondsToSelector:@selector(browserRequestsOriginalPage:)]) {
+        [delegate browserRequestsOriginalPage:page];
+      }
       return true;
     case kMenuCaptureImage:
       if ([delegate respondsToSelector:@selector(browser:requestsCaptureOfImageAt:)]) {
@@ -4936,6 +4954,7 @@ class HeldTaskRunner : public base::TaskRunner {
     @"IDC_CONTENT_CONTEXT_OPENLINKOFFTHERECORD" : @(IDC_CONTENT_CONTEXT_OPENLINKOFFTHERECORD),
     @"IDC_CONTENT_CONTEXT_COPYLINKLOCATION" : @(IDC_CONTENT_CONTEXT_COPYLINKLOCATION),
     @"IDC_CONTENT_CONTEXT_TRANSLATE" : @(IDC_CONTENT_CONTEXT_TRANSLATE),
+    @"USE_ORIGINAL" : @(kMenuUseOriginal),
   };
   NSNumber* command = commands[name];
   g_next_page_menu_command = command ? command.intValue : -1;

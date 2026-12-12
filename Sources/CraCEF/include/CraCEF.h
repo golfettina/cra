@@ -173,6 +173,9 @@ CRA_EXPORT @interface CraSSLStatus : NSObject
 /// The page's context menu: "Translate to <language>" (GitHub #1201). The app translates the page as Arc's
 /// translate popover does (on the Mac from macOS 15); without it Chromium translates. Engine only.
 - (void)browserRequestsPageTranslation:(CraBrowser *)browser;
+/// Cra's visible translation state includes text translated on-device, which Chromium cannot see.
+- (BOOL)browserHasTranslatedPage:(CraBrowser *)browser;
+- (void)browserRequestsOriginalPage:(CraBrowser *)browser;
 /// A video of this page entered or left Chromium's Picture in Picture window
 /// (whether the page, the user or Cra asked for it).
 - (void)browser:(CraBrowser *)browser didChangePictureInPicture:(BOOL)active;

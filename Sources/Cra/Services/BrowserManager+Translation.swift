@@ -60,6 +60,16 @@ extension BrowserManager {
         translatePage(id)
     }
 
+    func browserHasTranslatedPage(_ browser: CraBrowser) -> Bool {
+        guard let id = tabID(of: browser) else { return false }
+        return runtimes[id]?.translation?.translated == true
+    }
+
+    func browserRequestsOriginalPage(_ browser: CraBrowser) {
+        guard browserHasTranslatedPage(browser), let id = tabID(of: browser) else { return }
+        revertTranslation(id)
+    }
+
     /// Arc's Show Original.
     func revertTranslation(_ id: UUID) {
         guard let rt = runtimes[id], let source = rt.translation, source.translated || source.pending else { return }
